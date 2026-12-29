@@ -5,7 +5,6 @@ import { software } from '../data/software'
 import { Link, Magnetic, Stretch } from '../components/Shell'
 import { HallStage } from '../components/HallStage'
 import { Loader } from '../components/Loader'
-import { Loop } from '../components/Media'
 import { GameTheatre } from '../components/GameTheatre'
 import { Skills } from '../components/Skills'
 import { Timeline } from '../components/Timeline'
@@ -19,8 +18,9 @@ export default function Home() {
       <Loader ready={ready} />
       <Opening onReady={onReady} />
       <Doors />
-      <SoftwareReel />
-      <GameTheatre />
+      {/* Pinning moves this section inside the wrapper, so React must own the wrapper to remove it cleanly. */}
+      <div><SoftwareReel /></div>
+      <GameTheatre all />
       <Skills />
       <section className="gutter py-28">
         <Stretch className="title mb-14 max-w-[16ch]">Designer, developer, and still a student</Stretch>
@@ -78,11 +78,11 @@ function Doors() {
   return (
     <section aria-label="Choose a direction" className="flex min-h-svh flex-col gap-1 bg-void md:h-svh md:flex-row">
       <Link to="/software" {...door(0)} className="group relative min-h-[49svh] flex-1 overflow-hidden transition-[flex-grow] duration-[900ms] ease-blade">
-        <SilentDemo active={lean !== 1} />
+        <DoorArt name="door-software" near={lean === 0} />
         <DoorText title="Software" line="Fraud detection, live stock, travel operations and more." />
       </Link>
       <Link to="/games" {...door(1)} className="group relative min-h-[49svh] flex-1 overflow-hidden transition-[flex-grow] duration-[900ms] ease-blade">
-        <Loop id="forest-drive" active={lean !== 0} className="absolute inset-0 h-full w-full object-cover" />
+        <DoorArt name="door-games" near={lean === 1} />
         <DoorText title="Games" line="Racing, escaping and arcade remakes in Unreal and Unity." />
       </Link>
     </section>
@@ -91,24 +91,17 @@ function Doors() {
 
 function DoorText({ title, line }: { title: string; line: string }) {
   return (
-    <span className="gutter absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-void via-void/45 to-void/10 pb-10 md:pb-14">
+    <span className="gutter absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-void via-void/35 to-transparent pb-10 md:pb-14">
       <span className="stretch block text-[clamp(2.8rem,6.6vw,7rem)] font-bold leading-[0.95]" style={{ fontStretch: undefined }}>{title}</span>
       <span className="mt-3 block max-w-[26rem] md:min-h-[3.3rem]">{line}</span>
+      <span className="mt-2 block text-sm text-steel">3D artwork</span>
     </span>
   )
 }
 
-function SilentDemo({ active }: { active: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const still = useReduced()
-  useEffect(() => {
-    const v = ref.current
-    if (!v || still) return
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting && active) { if (!v.src) v.src = asset('media/software/fraudshield-demo.mp4'); void v.play().catch(() => {}) } else v.pause() })
-    o.observe(v)
-    return () => o.disconnect()
-  }, [active, still])
-  return <video ref={ref} className="absolute inset-0 h-full w-full object-cover object-left-top opacity-90" poster={asset('media/software/fraudshield-live.webp')} muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
+/** Original 3D scenes rendered for this site. They move closer when the door is chosen. */
+function DoorArt({ name, near }: { name: string; near: boolean }) {
+  return <img src={asset(`media/stills/${name}.webp`)} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-blade ${near ? 'scale-[1.07]' : ''}`} />
 }
 
 /** Scrolling down walks along the wall of projects. On touch screens it is a plain swipe. */
