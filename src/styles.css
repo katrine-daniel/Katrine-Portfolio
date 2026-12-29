@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
+  --color-void: #07080a;
+  --color-graphite: #0f1114;
+  --color-slab: #191c21;
+  --color-edge: #2b3037;
+  --color-steel: #98a1ae;
+  --color-silver: #dfe3e8;
+  --color-blue: #4c74ff;
+  --color-blue-soft: #9db1ff;
+  --ease-blade: cubic-bezier(0.76, 0, 0.18, 1);
+}
+
+@layer base {
+  html { background: var(--color-void); color: var(--color-silver); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; scrollbar-color: #3a414b var(--color-void); }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+  body { font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-blue); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-blue-soft); outline-offset: 4px; }
+  button { cursor: pointer; }
+  img, video { display: block; max-width: 100%; }
+}
+
+@layer components {
+/* Width is the voice of the type: narrow is at rest, wide is attention. */
+.wide { font-stretch: 125%; font-weight: 700; letter-spacing: -0.02em; }
+.narrow { font-stretch: 62%; font-weight: 600; letter-spacing: -0.005em; }
+.display { font-size: max(min(10.4vw, 2.75rem), min(8.2vw, 8.5rem)); line-height: 0.9; text-transform: uppercase; }
+.title { font-size: clamp(2.1rem, 5vw, 4.75rem); line-height: 0.96; }
+.lede { font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.45; color: var(--color-silver); }
+.gutter { padding-inline: clamp(1.25rem, 4.5vw, 5rem); }
+.quiet { color: var(--color-steel); }
+
+/* Links stretch on hover instead of changing colour alone. */
+.stretch { font-stretch: 90%; transition: font-stretch 0.45s var(--ease-blade), color 0.25s; }
+@media (hover: hover) { .stretch:hover, a:hover > .stretch, button:hover > .stretch { font-stretch: 125%; color: #fff; } }
+.stretch[aria-current='page'], .stretch[aria-current='true'], .stretch[aria-pressed='true'] { font-stretch: 125%; color: #fff; }
+
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.7rem 1.35rem; font-weight: 600; isolation: isolate; overflow: hidden; border: 1px solid #4a525e; color: var(--color-silver); transition: color 0.3s, border-color 0.3s; }
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-silver); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-blade); }
+.btn-solid { background: var(--color-silver); color: var(--color-void); border-color: var(--color-silver); }
+.btn-solid::before { background: var(--color-blue); }
+@media (hover: hover) {
+  .btn:hover { color: var(--color-void); border-color: var(--color-silver); }
+  .btn:hover::before { transform: scaleX(1); }
+  .btn-solid:hover { color: #fff; border-color: var(--color-blue); }
+}
+
+/* Blades: the page transition. Eight slabs close, then open on the next room. */
+.blades { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-columns: repeat(8, 1fr); pointer-events: none; visibility: hidden; }
+.blades i { background: linear-gradient(90deg, #0c0e11, #1b1f25 60%, #30363f); transform: scaleY(0); }
+@media (max-width: 640px) { .blades { grid-template-columns: repeat(5, 1fr); } .blades i:nth-child(n + 6) { display: none; } }
+
+.cursor { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; mix-blend-mode: difference; }
+.cursor b { display: block; width: 3px; height: 26px; margin: -13px 0 0 -1.5px; background: #fff; transition: width 0.35s var(--ease-blade), height 0.35s var(--ease-blade), margin 0.35s var(--ease-blade); }
+.cursor[data-on='true'] b { width: 44px; height: 3px; margin: -1.5px 0 0 -22px; }
+@media (hover: hover) and (pointer: fine) { .has-cursor, .has-cursor a, .has-cursor button, .has-cursor canvas { cursor: none; } }
+
+/* A drag-free sideways scroller, used wherever content is wider than the screen. */
+.rail { display: flex; gap: clamp(1rem, 2vw, 2rem); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: clamp(1.25rem, 4.5vw, 5rem); scrollbar-width: thin; }
+.rail > * { flex: none; scroll-snap-align: start; }
+
+.pulse { stroke-dasharray: 10 400; animation: pulse 3.2s linear infinite; }
+@keyframes pulse { from { stroke-dashoffset: 410; } to { stroke-dashoffset: 0; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+@media print { .no-print { display: none !important; } html { background: #fff; } }
