@@ -9,13 +9,16 @@ import { Contact } from '../components/Contact'
 export default function Games() {
   return (
     <>
-      <section className="gutter pb-24 pt-24 md:pt-28">
+      <section className="relative pb-24 pt-24 md:pt-28">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-[70svh] overflow-hidden"><img src={asset('media/stills/door-games.webp')} alt="" className="h-full w-full object-cover object-[50%_30%] opacity-40" /><div className="absolute inset-0 bg-gradient-to-t from-void to-void/20" /></div>
+        <div className="gutter relative">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
           <Stretch as="h1" className="title">Pick a game</Stretch>
-          <p className="quiet max-w-[30rem]">Learning projects, shown as they are. The footage comes straight from the engine or editor.</p>
+          <p className="max-w-[30rem]">Learning projects, shown as they are. The footage comes straight from the engine or editor.</p>
         </div>
         <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 md:gap-x-5 lg:grid-cols-4">{games.map((g) => <Card key={g.id} g={g} />)}</ul>
         {awaiting.map((a) => <p key={a.title} className="mt-10 border border-dashed border-steel/60 px-6 py-4 text-steel"><strong className="text-silver">{a.title}. </strong>{a.note}</p>)}
+        </div>
       </section>
       <GameTheatre />
       <Contact />

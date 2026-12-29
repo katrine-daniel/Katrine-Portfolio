@@ -27,7 +27,7 @@ export function Timeline() {
               <button key={t.id} id={`t-${t.id}`} role="tab" aria-selected={on} aria-controls="t-panel" tabIndex={on ? 0 : -1} onClick={() => setId(t.id)} className="group relative block h-12 w-full text-left">
                 <span className={`absolute top-1/2 h-7 -translate-y-1/2 transition-colors duration-300 ${on ? 'bg-silver' : t.kind === 'study' ? 'border border-steel bg-void group-hover:bg-edge' : 'bg-edge group-hover:bg-[#59626f]'}`} style={{ left: `${left}%`, width: `max(8px, ${((end - t.start) / SPAN) * 100}%)` }} />
                 <span className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap px-2 text-sm sm:text-base ${on ? 'font-semibold text-white' : 'text-steel group-hover:text-silver'}`} style={flip ? { right: `${100 - left}%` } : { left: `${Math.max(left + 2, (end / SPAN) * 100)}%` }}>
-                  <span className={on ? 'bg-void/80' : ''}>{t.org.replace(' Pvt Ltd', '')}</span>
+                  <span className="bg-void/90">{t.org.replace(' Pvt Ltd', '')}</span>
                 </span>
               </button>
             )

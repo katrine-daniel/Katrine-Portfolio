@@ -33,6 +33,7 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
   const links = useMemo(() => skills.flatMap((s) => s.used.filter((u) => at.has(u)).map((u) => [s.id, u] as const)), [at])
   const lines = useRef<THREE.LineSegments>(null)
   const nodes = useRef<Map<string, THREE.Mesh>>(new Map())
+  const shifts = useRef(new Map<string, number>())
   const spin = useRef({ y: 0.4, x: 0.16 })
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry()
@@ -86,19 +87,23 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
       v.project(camera)
       const x = ((v.x + 1) / 2) * size.width
       let y = ((1 - v.y) / 2) * size.height
-      // Names in the picked set step down past each other, so none are printed on top of another.
-      if (lit?.has(id)) {
+      // Visible names step down past each other, so none are printed on top of another.
+      const crowd = lit ? lit.has(id) : skills.some((s) => s.id === id)
+      const free = y
+      if (crowd) {
         const w = el.offsetWidth
-        for (let i = 0; i < placed.length; i++) {
-          const o = placed[i]
-          if (Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < 24) { y = o.y + 24; i = -1 }
-        }
+        // Top to bottom, one pass: y only grows, so this always ends.
+        placed.sort((p1, p2) => p1.y - p2.y)
+        for (const o of placed) if (Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < 23) y = o.y + 23.5
         placed.push({ x, y, w })
       }
+      const shift = still ? y - free : THREE.MathUtils.damp(shifts.current.get(id) ?? y - free, y - free, 9, dt)
+      shifts.current.set(id, shift)
+      y = free + shift
       el.style.transform = `translate(-50%, 14px) translate(${x}px, ${y}px)`
       // Project names stay hidden until a linked skill is picked, which keeps the field readable.
       const skill = skills.some((s) => s.id === id)
-      const show = lit ? (on ? 1 : skill ? 0.14 : 0) : skill ? 0.35 + depth * 0.65 : 0
+      const show = lit ? (on ? 1 : skill ? 0.14 : 0) : skill ? 0.6 + depth * 0.4 : 0
       el.style.opacity = String(show)
       el.style.pointerEvents = show > 0.3 ? 'auto' : 'none'
       el.style.zIndex = String(Math.round(depth * 20) + (id === active ? 30 : 0))

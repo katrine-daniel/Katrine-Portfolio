@@ -1,6 +1,6 @@
 import { useParams } from 'react-router'
 import { asset } from '../lib/env'
-import { software } from '../data/software'
+import { art, software } from '../data/software'
 import { Link, Magnetic, Stretch } from '../components/Shell'
 import { Recording, Shots } from '../components/Media'
 import { Diagram } from '../components/Diagram'
@@ -15,7 +15,10 @@ export default function Project() {
   const media = p.id === 'talentnest' ? 'peopleos' : p.id
   return (
     <article>
-      <header className="gutter pb-12 pt-36 md:pt-44">
+      <header className="relative overflow-hidden">
+        <img src={asset(art(p.id))} alt="" className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-45 md:w-[70%] md:opacity-90" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#07080a,rgb(7_8_10/0.35)_45%,transparent)] md:bg-[linear-gradient(to_right,#07080a_32%,rgb(7_8_10/0.55)_55%,transparent_85%),linear-gradient(to_top,#07080a,transparent_55%)]" />
+        <div className="gutter relative pb-12 pt-36 md:pt-[26svh]">
         <h1 className="wide display break-words">{p.title}</h1>
         {p.repoName && <p className="quiet mt-4 text-lg">{p.repoName}</p>}
         <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
@@ -24,6 +27,7 @@ export default function Project() {
             {p.live && <Magnetic><a className="btn btn-solid" href={p.live}>Open live demo</a></Magnetic>}
             <a className="btn" href={p.repo}>View code</a>
           </div>
+        </div>
         </div>
       </header>
       {p.video ? <Recording src={`media/software/${media}-demo.mp4`} poster={p.cover} label={`Play ${p.title} demo`} /> : <img src={asset(p.cover)} alt={p.shots[0].caption} className="mx-auto w-full max-w-6xl" />}
@@ -62,7 +66,7 @@ export default function Project() {
         <div><h2 className="wide text-2xl">My part</h2><p className="mt-4 text-steel">{p.mine}</p></div>
         <div><h2 className="wide text-2xl">Built with</h2><p className="mt-4 text-steel">{p.stack.join(', ')}</p></div>
       </section>
-      <NextUp to={`/software/${next.id}`} title={next.title} line={next.line} image={next.cover} />
+      <NextUp to={`/software/${next.id}`} title={next.title} line={next.line} image={art(next.id)} />
     </article>
   )
 }

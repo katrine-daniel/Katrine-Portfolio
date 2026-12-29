@@ -26,6 +26,9 @@ const m = (n: string) => `media/software/${n}.webp`
 const gh = (n: string) => `https://github.com/katrine-daniel/${n}`
 const live = (n: string) => `https://katrine-daniel.github.io/${n}/`
 
+/** 3D artwork made for this site. The real interface is in `cover` and `shots`. */
+export const art = (id: string) => `media/stills/art-${id}.webp`
+
 export const software: Project[] = [
   {
     id: 'fraudshield', title: 'FraudShield', repo: gh('FraudShield'), live: live('FraudShield'), video: true, cover: m('fraudshield-cover'),

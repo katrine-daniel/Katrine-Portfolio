@@ -6,6 +6,7 @@ import { Link, Stretch } from '../components/Shell'
 import { Loop, Shots } from '../components/Media'
 import { Skills } from '../components/Skills'
 import { Timeline } from '../components/Timeline'
+import { RoomHero } from '../components/RoomHero'
 import { Contact } from '../components/Contact'
 
 export function SkillsPage() {
@@ -37,11 +38,8 @@ export function ExperiencePage() {
 export function AboutPage() {
   return (
     <>
-      <section className="gutter pb-20 pt-36 md:pt-44">
-        <h1 className="wide display">About</h1>
-        <p className="mt-10 max-w-[24ch] text-[clamp(1.7rem,4vw,3.6rem)] font-semibold leading-[1.1] tracking-tight">I'm Katrine, a software engineer and game developer in Gurugram, India.</p>
-      </section>
-      <section className="gutter grid gap-14 pb-28 md:grid-cols-2 md:gap-24">
+      <RoomHero image="media/stills/art-about.webp" title="About">I'm Katrine, a software engineer and game developer in Gurugram, India. Half my work is systems, the other half is worlds.</RoomHero>
+      <section className="gutter grid gap-14 pb-28 pt-24 md:grid-cols-2 md:gap-24">
         <div>
           <h2 className="wide text-3xl">By day, systems</h2>
           <p className="lede quiet mt-5">At Praxis Services I design and build web applications, from Figma to TypeScript, React and Node.js. My own projects go further down: ledgers that must balance, reservations that cannot oversell, models that explain a decision.</p>
