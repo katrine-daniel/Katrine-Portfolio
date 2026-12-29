@@ -71,7 +71,7 @@ export function BlenderPage() {
       <section className="relative flex min-h-svh flex-col justify-end overflow-hidden">
         <img src={asset('media/stills/forest-kit.webp')} alt="Trees, a cliff and rocks laid out on a studio floor" className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,#07080a,rgb(7_8_10/0.3)_60%)]" />
-        <div className="gutter relative pb-14 pt-40"><h1 className="wide display">3D &amp; Blender</h1><p className="lede mt-6 max-w-[40rem]">The kit behind the Forest: trees, cliff rock, stones and ground cover, laid out before planting.</p></div>
+        <div className="gutter relative pb-14 pt-40"><h1 className="wide display">3D &amp; Blender</h1><p className="lede mt-6 max-w-[40rem]">The trees and rocks I modelled for the Forest, laid out before planting.</p></div>
       </section>
       <section className="py-24">
         <div className="gutter mb-12"><Stretch className="title max-w-[17ch]">From loose parts to a landscape</Stretch><p className="lede quiet mt-6 max-w-[42rem]">Modular tiles come first, then the terrain, then the scatter. These views are from the Unreal editor.</p></div>

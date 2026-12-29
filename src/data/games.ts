@@ -73,22 +73,22 @@ export const games: Game[] = [
   {
     id: 'forest', title: 'Forest', engine: 'Unreal Engine', kind: 'Environment', status: 'Walkable scene', focus: 0.5, footage: true,
     line: 'Hills, pines and a shoreline, shaped from an empty landscape.',
-    about: 'An outdoor environment in Unreal Engine 5.8. It is a place to walk through, not a full game: sculpted terrain, painted ground, scattered pines and rock, and cloud along the ridge.',
+    about: 'An outdoor environment in Unreal Engine 5.8. It is a place to walk through, not a full game: sculpted terrain, painted ground, cloud along the ridge, and trees and rocks I modelled myself in Blender.',
     footageNote: 'Recorded in the Unreal viewport.',
     mechanics: [
       ['Sculpted terrain', 'Rolling hills and a carved shoreline give the scene its shape.'],
       ['Painted ground', 'Grass, dirt and rock layers blend across the landscape.'],
       ['Scattered forest', 'Pines, rocks and grass are placed with varied density.'],
-      ['Tree tiles', 'Modular pine, autumn and snow tiles for building variations.'],
+      ['My own models', 'I modelled the trees and rocks in Blender, with pine, autumn and snow tiles for variation.'],
     ],
-    contribution: 'I sculpted and painted the landscape, set up the asset kit and foliage, and lit the scene.',
+    contribution: 'I modelled the trees and rocks in Blender, sculpted and painted the landscape, placed the foliage, and lit the scene.',
     technical: [
       ['Trees in rows', 'An even scatter looked planted. Varying placement and density fixed it.'],
       ['Water ate the shore', 'The water sat too high until the shoreline was carved into the terrain first.'],
       ['Too much foliage', 'Density was cut back wherever the player would not notice, to recover frame rate.'],
     ],
     tools: ['Unreal Engine 5.8', 'Landscape', 'Foliage', 'Blender'],
-    shots: [{ src: s('forest-1'), caption: 'Ridge from above' }, { src: s('forest-2'), caption: 'Clearing and tree line' }, { src: s('forest-kit'), caption: 'The asset kit laid out' }, { src: s('forest-tiles'), caption: 'Tree tiles' }, { src: s('forest-views'), caption: 'Four editor views' }],
+    shots: [{ src: s('forest-1'), caption: 'Ridge from above' }, { src: s('forest-2'), caption: 'Clearing and tree line' }, { src: s('forest-kit'), caption: 'The trees and rocks I modelled' }, { src: s('forest-tiles'), caption: 'Tree tiles' }, { src: s('forest-views'), caption: 'Four editor views' }],
   },
   {
     id: 'forest-car', title: 'Drivable Car', engine: 'Unreal Engine', kind: 'Vehicle prototype', status: 'Playable prototype', focus: 0.5, footage: true,
