@@ -125,15 +125,15 @@ function SoftwareReel() {
   }, [pinned])
   return (
     <section ref={root} className={`overflow-hidden ${pinned ? 'flex h-svh items-center' : 'py-20'}`} aria-label="Selected software">
-      <div ref={track} className={pinned ? 'gutter flex w-max items-center gap-[7vw]' : 'rail gutter'} tabIndex={pinned ? undefined : 0}>
-        <div className={pinned ? 'w-[34vw]' : 'w-[78vw] max-w-md self-center'}>
+      <div ref={track} className={pinned ? 'gutter flex w-max items-start gap-[7vw]' : 'rail gutter'} tabIndex={pinned ? undefined : 0}>
+        <div className={pinned ? 'w-[34vw] self-center' : 'w-[78vw] max-w-md self-center'}>
           <h2 className="title font-bold tracking-tight" style={{ fontStretch: '112%' }}>Systems that explain themselves</h2>
           <p className="lede quiet mt-6">Seven projects with working code. Six of them have a live demo you can open now.</p>
           <p className="mt-3 text-sm text-steel">The images are 3D artwork. Each project page shows the real screens.</p>
           <Link to="/software" className="btn mt-8">All software</Link>
         </div>
-        {software.map((p, i) => (
-          <Link key={p.id} to={`/software/${p.id}`} data-frame className={`group block ${pinned ? (i % 2 ? 'w-[46vw] self-end' : 'w-[58vw]') : 'w-[82vw] max-w-lg'}`}>
+        {software.map((p) => (
+          <Link key={p.id} to={`/software/${p.id}`} data-frame className={`group block ${pinned ? 'w-[min(52vw,96svh)]' : 'w-[82vw] max-w-lg'}`}>
             <span className="block overflow-hidden bg-graphite"><img src={asset(art(p.id))} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" /></span>
             <span data-name className="mt-5 block text-[clamp(1.9rem,3.6vw,3.6rem)] font-bold leading-none tracking-tight" style={{ fontStretch: '110%' }}>{p.title}</span>
             <span className="mt-2 block max-w-[34rem] text-steel">{p.line}</span>
