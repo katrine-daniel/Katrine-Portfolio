@@ -13,6 +13,8 @@ export function Skills({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
   const box = useRef<HTMLDivElement>(null)
   const labels = useRef(new Map<string, HTMLElement>())
   const drag = useRef({ x: 0, y: 0, held: false })
+  const spots = useRef({ at: new Map<string, { x: number; y: number }>(), hot: null as string | null })
+  const travel = useRef(0)
   const near = useNear(box, '500px', true)
   const seen = useNear(box)
   const still = useReduced()
@@ -21,6 +23,13 @@ export function Skills({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
   const target = targets.find((t) => t.id === active)
   const linked = skill ? targets.filter((t) => skill.used.includes(t.id)) : []
   const pick = (id: string) => { strike(1.8); setActive((a) => (a === id ? null : id)) }
+  /** The marker closest to the pointer. Where markers overlap, the one already picked goes last, so another click reaches the next. */
+  const closest = (e: { clientX: number; clientY: number }, reach: number) => {
+    const r = box.current!.getBoundingClientRect()
+    const hits = [...spots.current.at].map(([id, p]) => ({ id, far: Math.hypot(p.x - e.clientX + r.left, p.y - e.clientY + r.top) })).filter((h) => h.far < reach).sort((a, b) => a.far - b.far)
+    const next = hits.find((h) => h.id !== active)
+    return hits[0]?.id === active && next && next.far < 18 ? next.id : hits[0]?.id
+  }
 
   return (
     <section className="relative overflow-hidden py-16" aria-labelledby="skills-title">
@@ -44,13 +53,22 @@ export function Skills({ as = 'h2' }: { as?: 'h1' | 'h2' }) {
       </div>
       {scene ? (
         <div ref={box} data-hot className="relative h-[27rem] sm:h-[calc(100svh-10rem)] sm:min-h-[34rem] touch-pan-y select-none overflow-hidden lg:ml-[24rem]"
-          onPointerDown={(e) => { if (!(e.target as Element).closest('button')) { drag.current.held = true; e.currentTarget.setPointerCapture(e.pointerId) } }}
-          onPointerMove={(e) => { if (drag.current.held) { drag.current.x += e.movementX; drag.current.y += e.pointerType === 'mouse' ? e.movementY : 0 } }}
-          onPointerUp={() => { drag.current.held = false }} onPointerCancel={() => { drag.current.held = false }}>
-          {near && <SceneGuard fallback={null} onFail={() => setFailed(true)}><Suspense fallback={null}><Constellation active={active} labels={labels} drag={drag} still={still} running={seen} /></Suspense></SceneGuard>}
+          onPointerDown={(e) => { if (!(e.target as Element).closest('button')) { drag.current.held = true; travel.current = 0; e.currentTarget.setPointerCapture(e.pointerId) } }}
+          onPointerMove={(e) => {
+            const free = !drag.current.held && !(e.target as Element).closest('button')
+            spots.current.hot = free && e.pointerType === 'mouse' ? closest(e, 30) ?? null : null
+            e.currentTarget.style.cursor = spots.current.hot ? 'pointer' : ''
+            if (drag.current.held) { travel.current += Math.abs(e.movementX) + Math.abs(e.movementY); drag.current.x += e.movementX; drag.current.y += e.pointerType === 'mouse' ? e.movementY : 0 } }}
+          onPointerLeave={() => { spots.current.hot = null }}
+          onPointerUp={(e) => {
+            const id = drag.current.held && travel.current < 8 ? closest(e, 34) : undefined
+            drag.current.held = false
+            if (id) pick(id)
+          }} onPointerCancel={() => { drag.current.held = false }}>
+          {near && <SceneGuard fallback={null} onFail={() => setFailed(true)}><Suspense fallback={null}><Constellation active={active} labels={labels} drag={drag} spots={spots} still={still} running={seen} /></Suspense></SceneGuard>}
           {[...skills.map((s) => ({ id: s.id, text: s.id, skill: true })), ...targets.map((t) => ({ id: t.id, text: t.title, skill: false }))].map((n) => (
-            <button key={n.id} ref={(el) => { if (el) labels.current.set(n.id, el); else labels.current.delete(n.id) }} aria-pressed={active === n.id} onClick={() => pick(n.id)} onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(n.id)}
-              className={`absolute left-0 top-0 whitespace-nowrap px-2 py-1.5 leading-tight aria-pressed:text-white ${n.skill ? 'text-[0.95rem] font-semibold text-silver' : 'text-[0.8rem] text-blue-soft'}`}>{n.text}</button>
+            <button key={n.id} ref={(el) => { if (el) labels.current.set(n.id, el); else labels.current.delete(n.id) }} aria-pressed={active === n.id} onClick={(e) => pick((active === n.id && e.detail && closest(e, 12)) || n.id)}
+              className={`absolute left-0 top-0 whitespace-nowrap px-2 py-[3px] leading-tight hover:text-white aria-pressed:text-white ${n.skill ? 'text-[0.95rem] font-semibold text-silver' : 'text-[0.8rem] text-blue-soft'}`}>{n.text}</button>
           ))}
         </div>
       ) : (

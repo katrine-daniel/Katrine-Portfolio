@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { skills, targets } from '../data/skills'
 
 type Labels = MutableRefObject<Map<string, HTMLElement>>
+export type Spots = MutableRefObject<{ at: Map<string, { x: number; y: number }>; hot: string | null }>
 type Drag = MutableRefObject<{ x: number; y: number; held: boolean }>
 
 /** Skills sit on an inner ring by group, projects on an outer shell near the skills they use. */
@@ -27,13 +28,14 @@ export function layout() {
   return at
 }
 
-function Field({ active, labels, drag, still }: { active: string | null; labels: Labels; drag: Drag; still: boolean }) {
+function Field({ active, labels, drag, spots, still }: { active: string | null; labels: Labels; drag: Drag; spots: Spots; still: boolean }) {
   const group = useRef<THREE.Group>(null)
   const at = useMemo(layout, [])
   const links = useMemo(() => skills.flatMap((s) => s.used.filter((u) => at.has(u)).map((u) => [s.id, u] as const)), [at])
   const lines = useRef<THREE.LineSegments>(null)
   const nodes = useRef<Map<string, THREE.Mesh>>(new Map())
   const shifts = useRef(new Map<string, number>())
+  const over = useRef(false)
   const spin = useRef({ y: 0.4, x: 0.16 })
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry()
@@ -52,7 +54,7 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
   useFrame(({ camera, size }, delta) => {
     const dt = Math.min(delta, 0.05)
     const d = drag.current
-    if (!still && !d.held && !active) spin.current.y += dt * 0.07
+    if (!still && !d.held && !active && !over.current) spin.current.y += dt * 0.07
     spin.current.y += d.x * 0.006
     spin.current.x = THREE.MathUtils.clamp(spin.current.x + d.y * 0.004, -0.6, 0.7)
     d.x *= d.held ? 0 : 0.92
@@ -60,7 +62,7 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
     const g = group.current!
     g.rotation.set(spin.current.x, spin.current.y, 0)
     const cam = camera as THREE.PerspectiveCamera
-    cam.position.z = Math.max(14.5, 12.5 / Math.min(1, size.width / size.height))
+    cam.position.z = Math.max(14.5, 17 / (size.width / size.height))
     g.updateMatrixWorld()
 
     const c = lines.current!.geometry.attributes.color as THREE.BufferAttribute
@@ -71,6 +73,7 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
     })
     c.needsUpdate = true
 
+    let touched = false
     const placed: { x: number; y: number; w: number }[] = []
     at.forEach((p, id) => {
       const on = !lit || lit.has(id)
@@ -85,29 +88,36 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
       v.copy(p).applyMatrix4(g.matrixWorld)
       const depth = THREE.MathUtils.clamp((v.z + 5.5) / 11, 0, 1)
       v.project(camera)
-      const x = ((v.x + 1) / 2) * size.width
+      const half = el.offsetWidth / 2 + 2
+      const mx = ((v.x + 1) / 2) * size.width
+      const x = THREE.MathUtils.clamp(mx, half, size.width - half)
       let y = ((1 - v.y) / 2) * size.height
+      spots.current.at.set(id, { x: mx, y })
       // Visible names step down past each other, so none are printed on top of another.
-      const crowd = lit ? lit.has(id) : skills.some((s) => s.id === id)
+      const crowd = !!lit?.has(id) || skills.some((s) => s.id === id)
       const free = y
       if (crowd) {
         const w = el.offsetWidth
         // Top to bottom, one pass: y only grows, so this always ends.
         placed.sort((p1, p2) => p1.y - p2.y)
-        for (const o of placed) if (Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < 23) y = o.y + 23.5
+        for (const o of placed) if (Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < 26) y = o.y + 26.5
         placed.push({ x, y, w })
       }
       const shift = still ? y - free : THREE.MathUtils.damp(shifts.current.get(id) ?? y - free, y - free, 9, dt)
       shifts.current.set(id, shift)
-      y = free + shift
-      el.style.transform = `translate(-50%, 14px) translate(${x}px, ${y}px)`
+      // First to the marker, then aside to where the name fits.
+      el.style.transform = `translate(-50%, 14px) translate(${mx}px, ${free}px) translate(${x - mx}px, ${shift}px)`
       // Project names stay hidden until a linked skill is picked, which keeps the field readable.
       const skill = skills.some((s) => s.id === id)
-      const show = lit ? (on ? 1 : skill ? 0.14 : 0) : skill ? 0.6 + depth * 0.4 : 0
-      el.style.opacity = String(show)
-      el.style.pointerEvents = show > 0.3 ? 'auto' : 'none'
+      const show = lit ? (on ? 1 : skill ? 0.55 : 0) : skill ? 0.6 + depth * 0.4 : 0
+      const pointed = spots.current.hot === id || el.matches(':hover, :focus-visible')
+      touched ||= pointed
+      el.style.opacity = String(pointed ? 1 : show)
+      // A hidden project name takes no clicks. Its marker does, through the field's own handler.
+      el.style.pointerEvents = show > 0 ? 'auto' : 'none'
       el.style.zIndex = String(Math.round(depth * 20) + (id === active ? 30 : 0))
     })
+    over.current = touched
   })
 
   return (
@@ -126,7 +136,7 @@ function Field({ active, labels, drag, still }: { active: string | null; labels:
   )
 }
 
-export default function Constellation({ running, ...rest }: { active: string | null; labels: Labels; drag: Drag; still: boolean; running: boolean }) {
+export default function Constellation({ running, ...rest }: { active: string | null; labels: Labels; drag: Drag; spots: Spots; still: boolean; running: boolean }) {
   return (
     <Canvas aria-hidden dpr={[1, 1.6]} camera={{ fov: 42, position: [0, 0, 14.5] }} frameloop={running ? 'always' : 'never'}>
       <ambientLight intensity={0.7} />
