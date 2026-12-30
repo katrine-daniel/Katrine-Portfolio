@@ -53,11 +53,11 @@ function Opening({ onReady }: { onReady: () => void }) {
   return (
     <HallStage length={3} onReady={onReady}>
       <div ref={words} className="gutter absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-void via-void/40 to-transparent pb-[max(5svh,1.75rem)] md:justify-center md:bg-gradient-to-r md:from-void/80 md:via-void/20 md:pb-0 md:pt-10">
-        <h1 className="wide text-[clamp(2.35rem,min(6.1vw,11.5svh),7.5rem)] uppercase leading-[0.9]">
-          <span data-up className="block">I build <br />worlds. </span>
-          <span data-down className="block">I engineer <br />systems.</span>
+        <h1 className="wide text-[min(8.9vw,3rem)] md:text-[clamp(2.35rem,min(5.1vw,12svh),7.2rem)] uppercase leading-[0.9]">
+          <span data-up className="block">I turn ideas </span>
+          <span data-down className="block">into working <br />systems.</span>
         </h1>
-        <p data-rest className="lede mt-6 max-w-[34rem] md:mt-8">Software Engineer &amp; Game Developer creating interactive experiences, intelligent systems and digital worlds.</p>
+        <p data-rest className="lede mt-6 max-w-[34rem] md:mt-8">Designing and developing applications, automation tools and interactive experiences through engineering and creativity.</p>
         <div data-rest className="mt-6 grid grid-cols-2 items-center gap-x-3 gap-y-2 *:text-center md:mt-8 md:flex md:flex-wrap [&_.btn]:w-full [&_.btn]:px-3 md:[&_.btn]:px-5 [&>span]:w-full md:[&>span]:w-auto">
           <Magnetic><Link className="btn btn-solid" to="/software">Explore My Work</Link></Magnetic>
           <Magnetic><Link className="btn" to="/games">Explore Games</Link></Magnetic>

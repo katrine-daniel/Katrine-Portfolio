@@ -180,7 +180,7 @@ export const games: Game[] = [
       ['Fog hid the mountains', 'Fog and auto-exposure were tuned together until the peaks and lake both read.'],
     ],
     tools: ['Unreal Engine 5.8', 'Landscape', 'Water', 'Height fog'],
-    shots: [{ src: s('mountains-art'), caption: 'Mountain artwork', art: true }],
+    shots: [{ src: s('game-mountains'), caption: '3D artwork for this site', art: true }, { src: s('mountains-art'), caption: 'Mountain artwork', art: true }],
     missing: 'Footage from the engine has not been added yet. The image above is artwork, not a capture.',
   },
 ]

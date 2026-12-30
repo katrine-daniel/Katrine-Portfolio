@@ -37,7 +37,7 @@ export function Nav() {
   return (
     <>
       <a href="#main" className="no-print fixed left-4 top-4 z-[100] -translate-y-24 bg-silver px-4 py-2 text-void focus:translate-y-0">Skip to content</a>
-      <header className="no-print gutter pointer-events-none fixed inset-x-0 top-0 z-[70] flex items-center justify-between bg-gradient-to-b from-void via-void/70 to-transparent py-4 *:pointer-events-auto">
+      <header className="no-print gutter pointer-events-none fixed inset-x-0 top-0 z-[70] flex items-center justify-between bg-gradient-to-b from-void via-void/90 via-60% to-transparent pb-6 pt-4 *:pointer-events-auto">
         <Link to="/" className="py-2" aria-label="Katrine, home"><span className="stretch text-lg font-bold tracking-tight">KATRINE</span></Link>
         <div className="flex items-center gap-5">
           <button className="hidden min-h-11 text-sm text-steel hover:text-silver sm:block" aria-pressed={sound} onClick={toggleSound}>{sound ? 'Sound on' : 'Sound off'}</button>

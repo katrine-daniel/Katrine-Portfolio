@@ -67,6 +67,7 @@
 .rail > * { flex: none; scroll-snap-align: start; }
 
 .pulse { stroke-dasharray: 10 400; animation: pulse 3.2s linear infinite; }
+@keyframes reveal { from { opacity: 0; } }
 @keyframes pulse { from { stroke-dashoffset: 410; } to { stroke-dashoffset: 0; } }
 }
 
